@@ -37,3 +37,33 @@
 Record actual errors, unexpected behaviour, investigation, root causes, attempted solutions and verified resolutions here.
 
 No additional incidents recorded yet.
+
+### Incident 1 – Pytest Import Error
+
+**Phase:** Crawler testing
+
+**Error:**
+`ModuleNotFoundError: No module named 'src'`
+
+**What happened:**
+Pytest could not import the application modules from the `src` directory during test collection.
+
+**Investigation:**
+The same `src` package was successfully imported using a normal Python command. This indicated that the application package existed and the issue was related to test import configuration.
+
+**Root cause:**
+The project root was not included in Pytest's import search path.
+
+**Proposed solution:**
+Added `pythonpath = ["."]` under `[tool.pytest.ini_options]` in `pyproject.toml`.
+
+<!-- 
+**Verification:** Pending.
+
+**Learning:**
+Python module imports can behave differently depending on how the application and test runner are launched. -->
+
+**Verification:** Resolved successfully.
+
+**Final result:** All 7 automated tests passed after
+adding `pythonpath = ["."]` to the Pytest configuration.
