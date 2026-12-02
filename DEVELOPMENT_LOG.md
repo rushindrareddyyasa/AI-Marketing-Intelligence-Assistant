@@ -638,3 +638,141 @@ Record actual errors, unexpected behaviour, investigation, root causes, attempte
 No additional incidents recorded after Incident 12.
 
 **Important:** Only record incidents that actually occur. Do not add hypothetical errors or unverified root causes.
+
+# Phase 5 — FastAPI Integration and Live Audit
+
+## 1. FastAPI Backend
+
+Implemented the FastAPI backend with the following endpoints:
+
+- `GET /` — API information.
+- `GET /health` — Health check.
+- `POST /audit` — Execute a website SEO audit.
+
+Implemented Pydantic request and response schemas.
+
+Request validation includes:
+- HTTP and HTTPS URLs only.
+- Public network destinations only.
+- Maximum pages between 1 and 100.
+- Crawl depth between 0 and 5.
+
+Environment variables are loaded during application startup.
+
+## 2. API Testing
+
+Created automated tests for:
+- Root endpoint.
+- Health endpoint.
+- Successful audit requests.
+- Invalid URL rejection.
+- Private IP rejection.
+- Invalid page limits.
+- Invalid crawl depth.
+- Audit validation errors.
+- Audit runtime errors.
+
+### Development Issue — Incorrect Test Mock Target
+
+**Problem:** Three API tests initially failed because the real audit pipeline executed instead of the mocked function.
+
+**Cause:** The API imported `run_audit` directly into `app.main`, but the tests mocked `audit_pipeline.run_audit`.
+
+**Resolution:** Updated the test mocks to target `app.main.run_audit`.
+
+**Result:** All 9 API tests passed.
+
+## 3. Live Shopify Audit
+
+Successfully executed a real website audit through the FastAPI endpoint.
+
+**Website:** https://www.shopify.com/
+
+Configuration:
+- Maximum pages: 3
+- Maximum crawl depth: 1
+- Successfully crawled pages: 3
+- Unique links checked: 310
+
+### Audit Results
+
+| Metric | Score |
+|---|---:|
+| Title | 6.67/20 |
+| Meta Description | 20/20 |
+| Broken Links | 20/20 |
+| H1 Headings | 20/20 |
+| Image Alt Text | 10.50/20 |
+| **Overall SEO Score** | **77.17/100** |
+
+Additional findings:
+- All three pages returned HTTP 200.
+- No broken links were detected among the 310 checked destinations.
+- All three pages passed H1 analysis.
+- All three pages passed meta description analysis.
+- All three canonical URL checks passed.
+- Image alt-text coverage averaged 52.49%.
+
+### Gemini Integration
+
+Gemini successfully generated two prioritized recommendations:
+
+1. Improve image alt-text coverage.
+2. Correct title lengths outside the recommended range.
+
+The model received actual crawler and analyzer findings. SEO scores and metric values remained deterministic.
+
+## 4. API Response Optimization
+
+**Problem:** The initial live audit returned approximately 1.64 MB of JSON for three pages.
+
+**Cause:** Raw HTML was included in the crawl section of the API response.
+
+**Resolution:** Updated the audit pipeline to remove raw HTML from the final response while retaining:
+- Page URLs.
+- Crawl depth.
+- HTTP status codes.
+- Link counts.
+- Crawl errors.
+- Discovered-link count.
+
+Raw HTML remains available internally for SEO analysis.
+
+Added regression assertions to ensure HTML is not included in the final crawl response.
+
+**Verification:** All pipeline and API tests passed after the change.
+
+Note: The optimized live response size has not yet been measured.
+
+## 5. Final Test Verification
+
+After implementing the API and response optimization:
+
+- Total automated tests: 101
+- Passed: 101
+- Failed: 0
+
+Complete test suite execution time: 1.77 seconds.
+
+## 6. Current Project Status
+
+Completed:
+- Website crawler.
+- Five SEO metrics.
+- Canonical URL diagnostics.
+- Deterministic SEO scoring.
+- Gemini recommendation generator.
+- Main audit pipeline.
+- FastAPI backend.
+- Request and response validation.
+- Automated unit and integration tests.
+- Live Shopify audit.
+- RESULTS.md documentation.
+
+Remaining:
+- Refine AI recommendation quality.
+- Build the Streamlit frontend.
+- Complete README and other assessment documentation.
+- Prepare the demonstration video.
+- Perform final end-to-end verification.
+

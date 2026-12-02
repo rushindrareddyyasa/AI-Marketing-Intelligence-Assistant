@@ -119,6 +119,14 @@ def test_successful_audit_returns_structured_result(
     assert result["seo"]["overall_score"]["overall_score"] == 80
     assert len(result["seo"]["page_results"]) == 1
 
+    # Raw HTML must not be included in the API-facing result.
+    assert "html" not in result["crawl"]["pages"][0]
+
+    # Crawl metadata should remain available.
+    assert result["crawl"]["pages"][0]["url"] == "https://example.com/"
+    assert result["crawl"]["pages"][0]["status_code"] == 200
+    assert "discovered_links_count" in result["crawl"]
+
 
 def test_failed_pages_are_excluded_from_page_analysis(
     monkeypatch, mock_crawl_result, mock_seo_score

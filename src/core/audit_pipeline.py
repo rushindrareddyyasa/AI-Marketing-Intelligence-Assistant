@@ -87,11 +87,32 @@ def run_audit(
     #7. Generate recommendations using Gemini
     recommendations = generate_recommendations(audit_data)
 
-    #8. Return the complete audit report
-
-    return{
+    
+    # 8. Prepare a compact crawl summary without raw HTML.
+    crawl_summary = {
         "website": crawl_result["website"],
-        "crawl": crawl_result,
+        "pages_crawled": crawl_result["pages_crawled"],
+        "max_pages": crawl_result["max_pages"],
+        "max_depth": crawl_result["max_depth"],
+        "pages": [
+            {
+                "url": page["url"],
+                "depth": page["depth"],
+                "status_code": page["status_code"],
+                "links_count": len(page.get("links", [])),
+                "error": page.get("error"),
+            }
+            for page in pages
+        ],
+        "discovered_links_count": len(
+            crawl_result["discovered_links"]
+        ),
+    }
+
+    # 9. Return the complete audit without raw HTML.
+    return {
+        "website": crawl_result["website"],
+        "crawl": crawl_summary,
         "seo": {
             "overall_score": seo_score,
             "page_results": page_results,
