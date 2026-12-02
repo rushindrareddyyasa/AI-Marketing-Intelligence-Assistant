@@ -7,6 +7,8 @@ from src.crawler.website_crawler import(
     parse_html,
 )
 
+from src.crawler.website_crawler import extract_internal_links
+
 def test_valid_url():
     result = validate_website_url("shopify.com")
     assert result == "https://shopify.com"
@@ -39,6 +41,9 @@ def test_fetch_success(monkeypatch):
         def raise_for_status(self):
             pass
 
+        def close(self):
+            pass
+
     def mock_get(*args, **kwargs):
         return MockResponse()
 
@@ -61,3 +66,52 @@ def test_fetch_http_error(monkeypatch):
 
     with pytest.raises(RuntimeError):
         fetch_page("https://example.com")
+
+
+
+
+def test_extract_internal_links():
+    html = """
+    <html>
+        <body>
+            <a href="/pricing">Pricing</a>
+            <a href="https://www.shopify.com/blog">Blog</a>
+            <a href="https://www.youtube.com/shopify">YouTube</a>
+            <a href="mailto:hello@example.com">Email</a>
+            <a href="#features">Features</a>
+        </body>
+    </html>
+    """
+
+    links = extract_internal_links(
+        html,
+        "https://www.shopify.com/"
+    )
+
+    assert "https://www.shopify.com/pricing" in links
+    assert "https://www.shopify.com/blog" in links
+
+    assert not any("youtube.com" in link for link in links)
+    assert not any("mailto:" in link for link in links)
+
+
+def test_duplicate_links_removed():
+    html = """
+    <a href="/pricing">Pricing</a>
+    <a href="/pricing">Pricing Again</a>
+    """
+
+    links = extract_internal_links(
+        html,
+        "https://www.shopify.com/"
+    )
+
+    assert links.count("https://www.shopify.com/pricing") == 1
+
+
+def test_empty_html_link_extraction():
+    with pytest.raises(ValueError):
+        extract_internal_links(
+            "",
+            "https://www.shopify.com/"
+        )
