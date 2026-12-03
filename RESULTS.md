@@ -1,235 +1,75 @@
-# Results — AI Marketing Intelligence Assistant
+# SEO Audit Results
 
-## 1. Project Overview
+## Website selected
+**Website:** [Shopify](https://www.shopify.com/)
 
-The AI Marketing Intelligence Assistant is a website SEO auditing tool that crawls a website, evaluates SEO metrics, calculates a deterministic SEO score, and generates prioritized recommendations using Google Gemini.
+Shopify was selected because it is a real product and commerce platform website with multiple public pages, product information, and marketing content. It provides a practical multi-page crawling target rather than a single static page.
 
-The application uses FastAPI to expose the audit functionality through a REST API.
-
-## 2. Live Website Audit
-
-**Website audited:** https://www.shopify.com/
-
-**Audit configuration:**
-- Maximum pages: 3
-- Maximum crawl depth: 1
-- Pages successfully crawled: 3
-- Unique internal links checked: 310
-
-All three crawled pages returned HTTP 200.
-
-### Crawled Pages
-
-| Page | HTTP Status | Links Found |
-|---|---:|---:|
-| Homepage | 200 | 140 |
-| Affiliates | 200 | 102 |
-| Agentic Storefronts | 200 | 138 |
-
-Total discovered links: 310
-
-## 3. SEO Audit Results
-
-The overall SEO score for the three audited pages was:
-
-**77.17 / 100**
-
-### Metric-wise Score
-
-| SEO Metric | Score | Maximum Score |
-|---|---:|---:|
-| Title Analysis | 6.67 | 20 |
-| Meta Description Analysis | 20 | 20 |
-| Broken Link Analysis | 20 | 20 |
-| H1 Heading Analysis | 20 | 20 |
-| Image Alt Text Analysis | 10.50 | 20 |
-| **Overall Score** | **77.17** | **100** |
-
-All five metrics were applicable to the audited pages.
-
-### 3.1 Title Analysis
-
-Recommended title length: 30–60 characters.
-
-| Page | Title Length | Result |
-|---|---:|---|
-| Homepage | 66 | Fail |
-| Affiliates | 56 | Pass |
-| Agentic Storefronts | 29 | Fail |
-
-**Finding:** Two of the three pages have titles outside the recommended character range.
-
-### 3.2 Meta Description Analysis
-
-Recommended meta description length: 70–160 characters.
-
-| Page | Description Length | Result |
-|---|---:|---|
-| Homepage | 142 | Pass |
-| Affiliates | 97 | Pass |
-| Agentic Storefronts | 110 | Pass |
-
-**Finding:** All three pages have meta descriptions within the recommended range.
-
-### 3.3 Broken Link Analysis
-
-| Result | Count |
+## Audit configuration and outcome
+| Setting / result | Value |
 |---|---:|
-| Unique links checked | 310 |
-| Healthy links | 310 |
-| Broken links | 0 |
-| Inaccessible links | 0 |
-| Unverified links | 0 |
+| Starting URL | `https://www.shopify.com/` |
+| Maximum pages | 5 |
+| Maximum crawl depth | 1 |
+| Pages crawled | 5 |
+| Internal links discovered | 497 |
+| Overall SEO score | **77.86 / 100** |
+| Gemini status | Success |
+| Gemini recommendations | 4 |
 
-**Finding:** No broken internal links were identified during this audit.
+These values describe a recorded successful run. Website content and network responses can change, so a later audit may differ.
 
-### 3.4 H1 Heading Analysis
-
-| Page | H1 Count | Result |
+## Five-metric score
+| Metric | Score | Interpretation |
 |---|---:|---|
-| Homepage | 1 | Pass |
-| Affiliates | 1 | Pass |
-| Agentic Storefronts | 1 | Pass |
+| Title tags | 8.00 / 20 | Some titles were outside the 30–60 character range. |
+| Meta descriptions | 20.00 / 20 | All five successfully audited pages met the 70–160 character rule. |
+| Broken internal links | 20.00 / 20 | No confirmed broken internal links were detected in this run. |
+| H1 headings | 16.00 / 20 | Heading structure needs improvement on some pages. |
+| Image alt coverage | 13.86 / 20 | Alt coverage was incomplete across the audited pages. |
+| **Total** | **77.86 / 100** | **Calculated by application code** |
 
-**Finding:** Each audited page contains exactly one non-empty H1 heading.
+Each applicable metric contributes up to 20 points. The scoring module calculates the result; Gemini does not determine metric values or the overall score.
 
-### 3.5 Image Alt Text Analysis
+## Metric definitions and business relevance
 
-| Page | Total Images | Images with Non-empty Alt | Coverage | Result |
-|---|---:|---:|---:|---|
-| Homepage | 57 | 8 | 14.04% | Fail |
-| Affiliates | 11 | 6 | 54.55% | Fail |
-| Agentic Storefronts | 45 | 40 | 88.89% | Warning |
+### 1. Title tags
+- **Why it matters:** Titles help users and search engines understand a page and influence how it may appear in search results.
+- **Measurement:** Extract the HTML `<title>` text and count its characters.
+- **Good/bad:** 30–60 characters passes; shorter or longer titles fail.
 
-Average image alt-text coverage: **52.49%**
+### 2. Meta descriptions
+- **Why it matters:** A useful description communicates page relevance and can encourage search users to visit.
+- **Measurement:** Extract the `content` value from the `meta` element with `name="description"` and count characters.
+- **Good/bad:** 70–160 characters passes; missing, empty, shorter, or longer descriptions fail.
 
-**Finding:** Image alt-text coverage requires improvement, particularly on the homepage and affiliates page.
+### 3. Broken internal links
+- **Why it matters:** Broken links interrupt navigation and can prevent visitors and crawlers from reaching relevant content.
+- **Measurement:** Check internal destinations and record confirmed HTTP 4xx/5xx responses with their source pages.
+- **Good/bad:** Zero confirmed broken links is the target. Inaccessible and unverified checks are reported separately and are not treated as confirmed healthy or broken.
 
-Note: Empty alt attributes may be intentional for decorative images. They should not automatically be treated as missing descriptive text without reviewing the purpose of each image.
+### 4. H1 heading structure
+- **Why it matters:** A clear primary heading helps visitors understand a page and provides useful document structure.
+- **Measurement:** Count non-empty H1 headings on each successfully fetched page.
+- **Good/bad:** Exactly one passes; missing fails; multiple are flagged as a warning.
 
-## 4. Canonical URL Analysis
+### 5. Image alt-text coverage
+- **Why it matters:** Appropriate alternative text supports accessibility and describes meaningful images when they cannot be seen.
+- **Measurement:** On pages containing images, calculate the percentage of images with a non-empty `alt` attribute; average page coverage for scoring.
+- **Good/bad:** At least 90% passes; 70% to below 90% is a warning; below 70% fails.
 
-Canonical analysis was performed as an additional diagnostic and was not included in the overall SEO score.
+## Additional diagnostic: canonical tags
+Canonical tags are inspected separately from the five-metric score. The analyzer checks whether a page has one valid same-domain canonical URL and flags missing, invalid, external, or multiple declarations according to the project's diagnostic rules.
 
-| Page | Canonical URL | Result |
-|---|---|---|
-| Homepage | https://www.shopify.com/ | Pass |
-| Affiliates | https://www.shopify.com/affiliates | Pass |
-| Agentic Storefronts | https://www.shopify.com/agentic-storefronts | Pass |
+## AI-generated actions
+Gemini successfully generated four recommendations from the audit findings. The recorded recommendations focused on:
+- Improving image alt-text coverage on affected pages.
+- Reviewing titles outside the configured character range.
+- Correcting page-level heading issues where detected.
 
-**Finding:** All three pages have one valid same-domain canonical URL.
+These recommendations are advisory. The crawler and deterministic analyzers produce the measured findings and score. A marketer should review suggestions before implementation.
 
-## 5. AI-Generated Recommendations
+**Accessibility note:** Empty `alt=""` attributes can be intentional for decorative images. They should not automatically be replaced with descriptive text. Review the purpose of each image first.
 
-Google Gemini successfully generated two recommendations using the actual crawler and SEO analyzer findings.
-
-### Recommendation 1 — High Priority
-
-**Issue:** Poor image alt-text coverage.
-
-**Reason:** Image alt-text coverage is poor across multiple pages, particularly the homepage and affiliates page.
-
-**Recommended action:** Review images and provide descriptive alt text for informative images that require it. Preserve empty alt attributes for decorative images.
-
-**Suggested timeline from Gemini:** Within 2 days.
-
-### Recommendation 2 — Medium Priority
-
-**Issue:** Title length is outside the recommended range.
-
-**Reason:** The homepage title exceeds 60 characters, while the Agentic Storefronts title is shorter than 30 characters.
-
-**Recommended action:**
-- Shorten the homepage title to 60 characters or fewer.
-- Expand the Agentic Storefronts title to at least 30 characters.
-
-**Suggested timeline from Gemini:** Within 4 days.
-
-**AI status:** Success.
-
-The SEO score and metric values were calculated by deterministic Python logic. Gemini was used only to generate recommendations.
-
-## 6. Errors and Issues Encountered
-
-### 6.1 API Test Mocking Issue
-
-**Problem:** Three API tests initially failed. The successful audit test received unexpected real audit results, while the error-handling tests returned HTTP 200 instead of their expected error responses.
-
-**Cause:** The API imported `run_audit` directly into `app.main`, but the tests were mocking `audit_pipeline.run_audit`.
-
-**Resolution:** Updated the tests to mock `app.main.run_audit`, which is the reference actually used by the API endpoint.
-
-**Result:** All 9 API tests passed.
-
-### 6.2 Large API Response
-
-**Problem:** The initial live Shopify audit returned approximately 1.64 MB of JSON for three pages.
-
-**Cause:** The API response included the complete raw HTML of every crawled page.
-
-**Resolution:** Updated the audit pipeline to remove raw HTML from the final crawl summary while retaining the information needed for analysis.
-
-The response now contains page URLs, crawl depth, HTTP status codes, link counts and errors instead of raw HTML.
-
-**Verification:** Added regression assertions to the audit pipeline tests. The updated pipeline and API tests passed.
-
-Note: The exact response size after this change has not yet been measured.
-
-### 6.3 Earlier Gemini Environment Configuration Issue
-
-**Problem:** Tests for missing Gemini environment variables initially failed because the recommendation generator reloaded `.env` during execution.
-
-**Cause:** Calling `load_dotenv()` inside the generator restored environment variables that the tests had intentionally removed.
-
-**Resolution:** Removed environment loading from the recommendation generator. Environment configuration is handled by application startup instead.
-
-**Result:** The recommendation generator tests passed, and the live Shopify audit successfully generated Gemini recommendations.
-
-## 7. Automated Testing Results
-
-The complete automated test suite was executed after implementing the API and response-size improvement.
-
-**Final verified test result:**
-
-- Total tests: 101
-- Passed: 101
-- Failed: 0
-
-All tests passed in 1.77 seconds.
-
-The tests cover:
-
-- Website URL validation
-- Website crawling
-- Broken-link analysis
-- Title analysis
-- Meta description analysis
-- H1 heading analysis
-- Image alt-text analysis
-- Canonical URL analysis
-- SEO score calculation
-- Gemini recommendation generation
-- Audit pipeline integration
-- FastAPI endpoints and error handling
-
-## 8. Limitations
-
-1. The live evaluation covered only three pages, not the entire Shopify website.
-2. The crawl is limited by the configured maximum page count and crawl depth.
-3. Link checks represent the destinations observed during this crawl.
-4. Canonical analysis validates the canonical URL structure and domain but does not verify that the canonical destination itself returns HTTP 200.
-5. Empty image alt attributes require contextual review because they may be intentional for decorative images.
-6. Gemini recommendations depend on the quality and completeness of the findings supplied to the model.
-7. The application has been tested locally; production deployment and broader-scale performance have not yet been evaluated.
-
-## 9. Conclusion
-
-The AI Marketing Intelligence Assistant successfully completed an end-to-end live SEO audit of Shopify.
-
-The application crawled three pages, evaluated five SEO metrics, calculated an overall score of 77.17/100, performed canonical URL diagnostics, and generated two prioritized recommendations using Google Gemini.
-
-The deterministic scoring architecture ensures that SEO metrics and scores originate from the crawler and analyzers rather than being generated by the language model.
-
-The successful live API execution and 101 passing automated tests demonstrate that the main audit functionality is working as intended.
-
-Further improvements will focus on refining AI recommendations, completing the user interface, and preparing the final documentation and demonstration.
+## Conclusion
+In this run, meta descriptions and confirmed internal-link health performed well. Title lengths, H1 structure, and image alt coverage provide the clearest opportunities for review. Inspect affected pages, distinguish decorative from informative images, make appropriate corrections, and rerun the audit to measure changes.
