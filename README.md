@@ -37,6 +37,8 @@ AI-Marketing-Intelligence-Assistant/
 │   ├── ai/
 │   ├── core/
 │   └── schemas/
+├── demo/
+│   └── SEO_Analysis.mp4/
 ├── tests/
 ├── .env.example
 ├── pyproject.toml
