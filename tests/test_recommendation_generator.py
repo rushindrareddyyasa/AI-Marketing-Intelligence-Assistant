@@ -9,7 +9,9 @@ def sample_recommendation():
         "priority": "high",
         "issue": "Missing meta descriptions",
         "reason": "Several pages lack meaningful descriptions.",
-        "recommended_action": "Write unique meta descriptions between 70 and 160 characters.",
+        "recommended_action": (
+            "Write unique meta descriptions between 70 and 160 characters."
+        ),
         "affected_pages": ["https://example.com/products"],
         "suggested_timeline": "Day 1-2"
     }
@@ -18,6 +20,14 @@ def sample_recommendation():
 def mock_environment(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-api-key")
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
+
+
+def mock_gemini_client(monkeypatch, mock_client):
+    monkeypatch.setattr(
+        generator.genai,
+        "Client",
+        lambda api_key, http_options=None: mock_client
+    )
 
 
 def test_successful_recommendation(monkeypatch):
@@ -32,11 +42,7 @@ def test_successful_recommendation(monkeypatch):
 
     mock_client.models.generate_content.return_value = mock_response
 
-    monkeypatch.setattr(
-        generator.genai,
-        "Client",
-        lambda api_key: mock_client
-    )
+    mock_gemini_client(monkeypatch, mock_client)
 
     result = generator.generate_recommendations({
         "overall_score": 75,
@@ -65,7 +71,7 @@ def test_missing_model(monkeypatch):
     result = generator.generate_recommendations({"issues": ["Test"]})
 
     assert result["status"] == "unavailable"
-    assert "model" in result["error"]
+    assert "model" in result["error"].lower()
 
 
 def test_empty_audit_findings(monkeypatch):
@@ -85,11 +91,7 @@ def test_gemini_api_failure(monkeypatch):
         "API connection failed"
     )
 
-    monkeypatch.setattr(
-        generator.genai,
-        "Client",
-        lambda api_key: mock_client
-    )
+    mock_gemini_client(monkeypatch, mock_client)
 
     result = generator.generate_recommendations({
         "issues": ["Missing titles"]
@@ -110,11 +112,7 @@ def test_empty_gemini_response(monkeypatch):
 
     mock_client.models.generate_content.return_value = mock_response
 
-    monkeypatch.setattr(
-        generator.genai,
-        "Client",
-        lambda api_key: mock_client
-    )
+    mock_gemini_client(monkeypatch, mock_client)
 
     result = generator.generate_recommendations({
         "issues": ["Missing titles"]
@@ -145,11 +143,7 @@ def test_invalid_gemini_response(monkeypatch):
 
     mock_client.models.generate_content.return_value = mock_response
 
-    monkeypatch.setattr(
-        generator.genai,
-        "Client",
-        lambda api_key: mock_client
-    )
+    mock_gemini_client(monkeypatch, mock_client)
 
     result = generator.generate_recommendations({
         "issues": ["Missing titles"]

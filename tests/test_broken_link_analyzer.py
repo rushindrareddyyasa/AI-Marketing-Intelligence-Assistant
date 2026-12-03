@@ -22,7 +22,7 @@ def test_healthy_link(monkeypatch):
     )
 
     monkeypatch.setattr(
-        requests,
+        requests.Session,
         "get",
         lambda *args, **kwargs: MockResponse(200)
     )
@@ -41,7 +41,7 @@ def test_broken_404_link(monkeypatch):
     )
 
     monkeypatch.setattr(
-        requests,
+        requests.Session,
         "get",
         lambda *args, **kwargs: MockResponse(404)
     )
@@ -59,7 +59,7 @@ def test_server_error_500(monkeypatch):
     )
 
     monkeypatch.setattr(
-        requests,
+        requests.Session,
         "get",
         lambda *args, **kwargs: MockResponse(500)
     )
@@ -107,7 +107,7 @@ def test_redirect_ends_with_200(monkeypatch):
     )
 
     monkeypatch.setattr(
-        requests,
+        requests.Session,
         "get",
         lambda *args, **kwargs: responses.pop(0)
     )
@@ -198,7 +198,11 @@ def test_timeout_is_unverified(monkeypatch):
     def mock_get(*args, **kwargs):
         raise requests.exceptions.Timeout("Request timed out")
 
-    monkeypatch.setattr(requests, "get", mock_get)
+    monkeypatch.setattr(
+        requests.Session,
+        "get",
+        mock_get
+    )
 
     result = analyzer.check_link_status("https://example.com/slow")
 
@@ -216,7 +220,11 @@ def test_connection_error_is_unverified(monkeypatch):
     def mock_get(*args, **kwargs):
         raise requests.exceptions.ConnectionError("Connection failed")
 
-    monkeypatch.setattr(requests, "get", mock_get)
+    monkeypatch.setattr(
+        requests.Session,
+        "get",
+        mock_get
+    )
 
     result = analyzer.check_link_status("https://example.com/unavailable")
 
@@ -235,7 +243,9 @@ def test_empty_link_collection():
 def test_redirect_to_private_address_is_blocked(monkeypatch):
     def mock_validate(url):
         if "127.0.0.1" in url:
-            raise ValueError("Private or non-public IP addresses are not allowed.")
+            raise ValueError(
+                "Private or non-public IP addresses are not allowed."
+            )
 
         return url
 
@@ -246,7 +256,7 @@ def test_redirect_to_private_address_is_blocked(monkeypatch):
     )
 
     monkeypatch.setattr(
-        requests,
+        requests.Session,
         "get",
         lambda *args, **kwargs: MockResponse(
             302,
@@ -258,3 +268,32 @@ def test_redirect_to_private_address_is_blocked(monkeypatch):
 
     assert result["status_code"] is None
     assert result["error"] is not None
+
+
+def test_session_does_not_use_environment_proxies(monkeypatch):
+    monkeypatch.setattr(
+        analyzer,
+        "validate_public_destination",
+        lambda url: url
+    )
+
+    original_session = requests.Session
+
+    class MockSession(original_session):
+        def __init__(self):
+            super().__init__()
+            self.trust_env = True
+
+        def get(self, *args, **kwargs):
+            assert self.trust_env is False
+            return MockResponse(200)
+
+    monkeypatch.setattr(
+        analyzer.requests,
+        "Session",
+        MockSession
+    )
+
+    result = analyzer.check_link_status("https://example.com/about")
+
+    assert result["status_code"] == 200
